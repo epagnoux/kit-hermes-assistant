@@ -259,7 +259,7 @@ details p{margin:0 0 12px;color:var(--text-muted);font-size:13px}
       <pre id="json" aria-label="Aperçu de config.json"></pre>
       <ol class="steps">
         <li>Téléchargez ou copiez <code>config.json</code> (icônes au-dessus de l'aperçu).</li>
-        <li>Copiez le dossier <code>kit-hermes</code> et ce fichier sur le VPS.</li>
+        <li>Copiez le dossier <code>kit-hermes</code> (celui qui contient <code>deploy.sh</code>, reçu ou cloné depuis GitHub) et ce fichier sur le VPS.</li>
         <li>Sur le VPS : <code>./deploy.sh</code> (l'étape 2 prépare les commandes).</li>
       </ol>
       <div class="nav" style="margin-top:14px"><span></span><button class="btn lime" type="button" id="next1" data-go="2" disabled>Suivant : déploiement</button></div>
@@ -275,7 +275,7 @@ details p{margin:0 0 12px;color:var(--text-muted);font-size:13px}
 </section>
 <section class="card">
   <h2>Deux commandes</h2>
-  <p class="aide">Téléchargez <code>config.json</code>, indiquez l'adresse du VPS, puis dans Terminal, depuis le dossier qui contient <code>kit-hermes</code> : une commande envoie tout, l'autre lance l'installation (contrôle des prérequis inclus).</p>
+  <p class="aide">Téléchargez <code>config.json</code>, indiquez l'adresse du VPS, puis dans Terminal, depuis le dossier qui contient <code>kit-hermes</code> (par exemple <code>cd ~/Hostinger</code> si le kit est dans <code>~/Hostinger/kit-hermes</code>) : une commande envoie tout, l'autre lance l'installation (contrôle des prérequis inclus).</p>
   <div class="row2"><button class="btn lime" type="button" id="dl2" disabled>Télécharger config.json</button><button class="ibtn" id="copy2" type="button" disabled aria-label="Copier config.json" data-tip="Copier le config.json"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
   <label class="f" for="vpsaddr" style="margin-top:14px">Adresse du VPS pour la première connexion (IP ou nom)</label>
   <input class="inp" id="vpsaddr" placeholder="203.0.113.10" autocomplete="off" spellcheck="false">
