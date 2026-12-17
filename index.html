@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kit-hermes · Assistant d'installation</title>
+<script>
+// Anti-flash : thème résolu avant le premier rendu.
+(function(){var m='auto';try{m=localStorage.theme||'auto'}catch(e){}var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m;})();
+</script>
+<style>
+:root{
+  --bg:#141414;--surface:#1c1c1c;--surface-2:#262626;--surface-3:#303030;--border:rgba(255,255,255,.08);
+  --text:#f4f4f2;--text-muted:#8b8b88;--text-faint:#5a5a58;
+  --lime:#d7f96a;--lime-hover:#e4ff86;--lime-ink:#12150a;--lime-dim:#4b5a22;
+  --negative:#ff6b5e;--warning:#ffc857;--positive:#7ddc7a;
+  --r-xs:10px;--r-sm:14px;--r-md:20px;--r-lg:28px;--r-xl:36px;--r-pill:999px;
+  --font:"Inter","Manrope","Plus Jakarta Sans",system-ui,sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#ecece6;--surface:#fff;--surface-2:#f2f2ed;--surface-3:#e6e6df;--border:rgba(0,0,0,.08);
+  --text:#161614;--text-muted:#6c6c68;--text-faint:#a3a39e;--lime-dim:#c9e08a;color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;transition:background-color .15s ease-out,color .15s ease-out}
+::selection{background:var(--lime);color:var(--lime-ink)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.frame{max-width:1280px;margin:16px auto;border:1px solid var(--border);border-radius:var(--r-xl);background:var(--bg);min-height:calc(100vh - 32px)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px 0 20px;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--lime-ink)}
+.crumb{color:var(--text-muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.ibtn{display:grid;place-items:center;width:32px;height:32px;color:var(--text-muted);border-radius:50%}
+.ibtn:hover{color:var(--text)}
+.ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.theme-ic{display:none}
+:root[data-theme-mode="light"] .t-light,:root[data-theme-mode="dark"] .t-dark,:root[data-theme-mode="auto"] .t-auto{display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:var(--r-pill);background:var(--surface-2);font-weight:500;transition:background .15s ease-out}
+.btn:hover{background:var(--surface-3)}
+.btn.lime{background:var(--lime);color:var(--lime-ink)}
+.btn.lime:hover{background:var(--lime-hover)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:4px 12px 12px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:20px 24px}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:16px;font-weight:600}
+.card h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);font-size:12px;color:var(--text-muted);font-weight:500}
+.card p.aide{margin:0 0 14px;color:var(--text-muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.inp{width:100%;height:40px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text);font:inherit;outline:none}
+.inp::placeholder{color:var(--text-faint)}
+.inp:focus{border-color:var(--lime);box-shadow:0 0 0 2px rgba(215,249,106,.25)}
+.inp.bad{border-color:var(--negative)}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:var(--r-pill);background:var(--surface-2)}
+.seg button{height:32px;padding:0 16px;border-radius:var(--r-pill);color:var(--text-muted)}
+.seg button[aria-checked="true"]{background:var(--lime);color:var(--lime-ink);font-weight:500}
+/* select custom */
+.sel{position:relative}
+.sel>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:40px;padding:0 16px;border-radius:var(--r-pill);background:var(--surface-2)}
+.sel>button svg{width:14px;height:14px;fill:none;stroke:var(--text-muted);stroke-width:1.5}
+.pop{position:absolute;z-index:30;left:0;right:0;top:46px;max-height:260px;overflow:auto;padding:6px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border);display:none}
+.pop.open{display:block}
+.pop button{display:block;width:100%;text-align:left;padding:8px 14px;border-radius:var(--r-pill);color:var(--text)}
+.pop button:hover{background:var(--surface-3)}
+.pop button[aria-selected="true"]{background:var(--lime);color:var(--lime-ink)}
+/* modules */
+.mods{display:grid;gap:8px}
+.mod{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2)}
+.mod .tx{flex:1;min-width:0}.mod b{font-weight:500}.mod small{display:block;color:var(--text-muted);font-size:12px}
+.mod.off{opacity:.45}
+.sw{position:relative;flex:none;width:42px;height:24px;border-radius:var(--r-pill);background:var(--surface-3);transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--text-muted);transition:transform .15s,background .15s}
+.sw[aria-checked="true"]{background:var(--lime)}
+.sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--lime-ink)}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:11px;background:var(--surface-3);color:var(--text-muted)}
+/* espaces */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 8px;border-radius:var(--r-pill);background:var(--surface-2)}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface)}
+.chip input{width:110px;background:none;border:0;color:var(--text);font:inherit;outline:none}
+.chip .x{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:var(--text-muted)}
+.chip .x:hover{background:var(--surface-3);color:var(--text)}
+.chip.fixe{padding-right:14px}
+/* aperçu */
+.sticky{position:sticky;top:64px}
+pre{margin:0;max-height:52vh;overflow:auto;padding:14px 16px;border-radius:var(--r-md);background:var(--surface-2);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.errs{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.errs li{padding:8px 14px;border-radius:var(--r-md);background:rgba(255,107,94,.12);color:var(--negative);font-size:13px}
+.okbox{padding:8px 14px;border-radius:var(--r-md);background:rgba(125,220,122,.14);color:var(--positive);font-size:13px;margin-bottom:12px}
+.steps{margin:14px 0 0;padding-left:18px;color:var(--text-muted);font-size:13px}
+.steps code{padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px}
+.q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);font-size:11px;color:var(--text-muted);cursor:help;margin-left:6px}
+#tip{position:fixed;z-index:100;max-width:280px;padding:7px 10px;border-radius:8px;background:#0d0d0d;border:1px solid #3a3a3a;color:#f4f4f2;font-size:12px;font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}
+.hide{display:none!important}
+@media (max-width:980px){main{grid-template-columns:1fr}.sticky{position:static}.grid2{grid-template-columns:1fr}.crumb{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+main.single{display:block;max-width:760px;margin:0 auto;padding:4px 12px 20px}
+main.single .card{margin-bottom:12px}
+.step{display:flex;gap:14px}
+.step .num{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+.step.done .num{background:var(--lime);color:var(--lime-ink);border-color:transparent}
+.step h2{margin:2px 0 4px}
+.step .body{flex:1;min-width:0}
+.cmd{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 6px 6px 14px;border-radius:var(--r-md);background:var(--surface-2)}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.cmd .ibtn{flex:none}
+.jbar{display:flex;align-items:center;gap:4px;margin:0 0 8px}.jbar span{flex:1;font-size:12px;color:var(--text-muted)}
+.ibtn[disabled]{opacity:.4;cursor:not-allowed}
+.row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cmd .ibtn.ok{color:var(--lime)}
+.jbar .ibtn.ok,.row2 .ibtn.ok{color:var(--lime-deep)}
+.note{margin:8px 0 0;color:var(--text-muted);font-size:13px}
+.note a{color:var(--text);text-underline-offset:3px}
+.chk{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--text-muted);font-size:13px}
+.chk button{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--text-faint);display:grid;place-items:center}
+.chk button[aria-checked="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.chk button svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;opacity:0}
+.chk button[aria-checked="true"] svg{opacity:1}
+details{border-radius:var(--r-md);background:var(--surface-2);padding:2px 14px;margin-top:8px}
+summary{cursor:pointer;padding:10px 0;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary{color:var(--lime)}
+details p{margin:0 0 12px;color:var(--text-muted);font-size:13px}
+
+.stepper{display:inline-flex;padding:4px;gap:2px;border-radius:var(--r-pill);background:var(--surface-2)}
+.stepper button{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:var(--r-pill);color:var(--text-muted);white-space:nowrap}
+.stepper button i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border);font-style:normal;font-size:11px}
+.stepper button[aria-current="step"]{background:var(--lime);color:var(--lime-ink);font-weight:500}
+.stepper button[aria-current="step"] i{border-color:rgba(18,21,10,.3)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.need{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.need li{padding:10px 14px;border-radius:var(--r-md);background:var(--surface-2);font-size:13px}
+.need li b{font-weight:500}.need li span{display:block;color:var(--text-muted);font-size:12px}
+.urls{display:grid;gap:8px}
+.urls a,.urls div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:var(--r-md);background:var(--surface-2);color:var(--text);text-decoration:none;font-size:13px}
+.urls a:hover{background:var(--surface-3)}
+.urls small{color:var(--text-muted);font-size:12px;white-space:normal;overflow-wrap:anywhere;min-width:0;flex:1 1 220px;text-align:right}
+@media (max-width:980px){.stepper button span{display:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+<header>
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 17l8 4 8-4"/></svg></i>kit-hermes</div>
+  <nav class="stepper" id="stepper" aria-label="Étapes">
+    <button type="button" data-go="1"><i>1</i><span>Configuration</span></button>
+    <button type="button" data-go="2"><i>2</i><span>Déploiement VPS</span></button>
+    <button type="button" data-go="3"><i>3</i><span>BrainOS sur le Mac</span></button>
+    <button type="button" data-go="4"><i>4</i><span>Vérification</span></button>
+  </nav>
+  <span class="spacer"></span>
+  <button class="ibtn" id="theme" aria-label="Thème" data-tip="Thème : clair / sombre / auto">
+    <svg class="theme-ic t-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="theme-ic t-dark" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="theme-ic t-auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+  </button>
+  <button class="btn hide-s" id="reset" data-tip="Remettre les valeurs par défaut">Réinitialiser</button>
+  <button class="btn lime hide-s" id="dl" disabled>Télécharger config.json</button>
+</header>
+
+<main id="p1" class="panel">
+<div class="col">
+
+  <section class="card">
+    <h2><span class="n">1</span>La personne</h2>
+    <p class="aide">Pour qui est ce serveur ? Le prénom sert dans les règles de l'assistant.</p>
+    <div class="grid2">
+      <div><label class="f" for="prenom">Prénom</label><input class="inp" id="prenom" placeholder="Marie" autocomplete="off"></div>
+      <div><label class="f" for="assistant">Nom de l'assistant</label><input class="inp" id="assistant" placeholder="Hermes" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Telegram (facultatif)<span class="q" data-tip="Ouvrez Telegram, écrivez à @userinfobot : il répond avec un nombre. C'est l'identifiant de la personne. Le nom d'utilisateur ne convient pas.">?</span></h2>
+    <p class="aide">À faire plus tard si vous préférez : laissez vide, Hermes s'installe sans Telegram (tableau de bord web et vault fonctionnent). Sinon, le bot ne répondra qu'à cette personne. Le jeton du bot (@BotFather) n'est jamais saisi ici : il est demandé sur le serveur.</p>
+    <label class="f" for="tgid">Identifiant Telegram numérique</label>
+    <input class="inp" id="tgid" inputmode="numeric" placeholder="123456789" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Modèle d'IA</h2>
+    <p class="aide">OpenRouter : simple, payant à l'usage. Ollama distant : un modèle tournant sur un Mac ou un serveur de la personne.</p>
+    <div class="seg" role="radiogroup" aria-label="Fournisseur" id="four">
+      <button role="radio" data-v="openrouter" aria-checked="true">OpenRouter</button>
+      <button role="radio" data-v="ollama" aria-checked="false">Ollama distant</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div><label class="f" for="modele">Modèle</label><input class="inp" id="modele" value="deepseek/deepseek-v4.1-flash" autocomplete="off"></div>
+      <div id="ollamaw" class="hide"><label class="f" for="ollama">URL Ollama (compatible OpenAI)</label><input class="inp" id="ollama" placeholder="http://100.x.y.z:11434/v1" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Espaces de notes</h2>
+    <p class="aide">Chaque espace est un grand domaine de vie (Perso, Travail, une entreprise…). « Perso » existe toujours. Cliquez le rond pour changer la couleur. 8 espaces au maximum.</p>
+    <div class="chips" id="chips"></div>
+    <div style="margin-top:12px"><button class="btn" id="addesp">+ Ajouter un espace</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>Serveur</h2>
+    <p class="aide">Ces choix règlent les limites de mémoire des conteneurs.</p>
+    <div class="grid2">
+      <div><label class="f">Fuseau horaire</label><div class="sel" id="selTz"></div><input class="inp hide" id="tzcustom" placeholder="Continent/Ville" style="margin-top:8px"></div>
+      <div><label class="f">Mémoire (RAM) du VPS</label><div class="sel" id="selRam"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span>Modules</h2>
+    <p class="aide">Hermes, le vault Obsidian, le tri automatique et les sauvegardes locales sont toujours installés.</p>
+    <div class="mods" id="mods"></div>
+    <div id="mailbox" class="hide" style="margin-top:14px">
+      <p class="aide">Mailcow est installé sans être configuré : son interface n'est ouverte que par Tailscale et aucun port de mail n'est ouvert. Vous renseignerez le domaine plus tard (relancer <code>./deploy.sh --module mailcow</code>). Si vous le connaissez déjà, saisissez-le ici.</p>
+      <div class="grid2">
+        <div><label class="f" for="mdom">Domaine du mail (facultatif)</label><input class="inp" id="mdom" placeholder="exemple.com" autocomplete="off"></div>
+        <div><label class="f" for="madm">E-mail de l'administrateur (facultatif)</label><input class="inp" id="madm" placeholder="admin@exemple.com" autocomplete="off"></div>
+      </div>
+    </div>
+    <div id="brbox" class="hide" style="margin-top:14px">
+      <label class="f" for="bot">Nom de votre bot Telegram (facultatif)<span class="q" data-tip="Sans le @ : par exemple MonAssistantBot. Sert à créer le raccourci Telegram dans BrainOS.">?</span></label>
+      <input class="inp" id="bot" placeholder="MonAssistantBot" autocomplete="off">
+      <label class="f" for="liens" style="margin-top:12px">Vos liens personnels dans BrainOS (facultatif)<span class="q" data-tip="Un lien par ligne, au format Nom | https://adresse. Huit au maximum. Exemple : Mon GitHub | https://github.com/nom">?</span></label>
+      <textarea class="inp" id="liens" rows="4" placeholder="Mon GitHub | https://github.com/nom&#10;Mon site | https://exemple.com" autocomplete="off" style="height:auto;padding:10px 16px;border-radius:16px;resize:vertical"></textarea>
+    </div>
+    <div id="b2box" class="hide" style="margin-top:14px">
+      <label class="f" for="b2">Nom du bucket Backblaze<span class="q" data-tip="Créez un bucket privé dans Backblaze B2, puis une clé d'application limitée à ce bucket. La clé et la phrase de passe de chiffrement seront demandées dans le terminal du VPS, jamais ici.">?</span></label>
+      <input class="inp" id="b2" placeholder="mon-bucket-sauvegarde" autocomplete="off">
+    </div>
+    <div id="calbox" class="hide" style="margin-top:14px">
+      <p class="aide" id="calnote"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">7</span>Sauvegarde du vault (facultatif)</h2>
+    <p class="aide">Indiquez votre compte GitHub (ex. <code>nom</code>) ou l'adresse d'un dépôt (ex. <code>https://github.com/nom/vault</code>). Le dépôt privé est créé automatiquement pendant le déploiement : il suffit de valider un code dans votre navigateur. Laissez vide pour une sauvegarde locale seulement.</p>
+    <input class="inp" id="depot" placeholder="votre-compte-github" autocomplete="off">
+  </section>
+
+</div>
+
+<aside class="col">
+  <div class="sticky col">
+    <section class="card">
+      <h2>Résultat</h2>
+      <p class="aide">config.json : aucun secret dedans.</p>
+      <ul class="errs" id="errs"></ul>
+      <div class="okbox hide" id="okbox">Configuration complète.</div>
+      <div class="jbar"><span>config.json</span><button class="ibtn" id="jcopy" type="button" disabled aria-label="Copier config.json" data-tip="Copier le config.json"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="ibtn" id="jdl" type="button" disabled aria-label="Télécharger config.json" data-tip="Télécharger le config.json"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>
+      <pre id="json" aria-label="Aperçu de config.json"></pre>
+      <ol class="steps">
+        <li>Téléchargez ou copiez <code>config.json</code> (icônes au-dessus de l'aperçu).</li>
+        <li>Copiez le dossier <code>kit-hermes</code> et ce fichier sur le VPS.</li>
+        <li>Sur le VPS : <code>./deploy.sh</code> (l'étape 2 prépare les commandes).</li>
+      </ol>
+      <div class="nav" style="margin-top:14px"><span></span><button class="btn lime" type="button" id="next1" data-go="2" disabled>Suivant : déploiement</button></div>
+    </section>
+  </div>
+</aside>
+</main>
+<main id="p2" class="panel single hide">
+<section class="card">
+  <h2>Ce qu'il faut avoir sous la main</h2>
+  <p class="aide">La liste suit les modules choisis à l'étape 1. Ces secrets sont saisis dans le terminal du VPS, jamais dans cette page.</p>
+  <ul class="need" id="need"></ul>
+</section>
+<section class="card">
+  <h2>Deux commandes</h2>
+  <p class="aide">Téléchargez <code>config.json</code>, indiquez l'adresse du VPS, puis dans Terminal, depuis le dossier qui contient <code>kit-hermes</code> : une commande envoie tout, l'autre lance l'installation (contrôle des prérequis inclus).</p>
+  <div class="row2"><button class="btn lime" type="button" id="dl2" disabled>Télécharger config.json</button><button class="ibtn" id="copy2" type="button" disabled aria-label="Copier config.json" data-tip="Copier le config.json"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+  <label class="f" for="vpsaddr" style="margin-top:14px">Adresse du VPS pour la première connexion (IP ou nom)</label>
+  <input class="inp" id="vpsaddr" placeholder="203.0.113.10" autocomplete="off" spellcheck="false">
+  <div class="cmd"><code id="d-scp1">scp -r kit-hermes root@ADRESSE:/root/</code><button class="ibtn" data-copy aria-label="Copier" data-tip="Copier la commande"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+  <div class="cmd"><code id="d-run">ssh -t root@ADRESSE</code><button class="ibtn" data-copy aria-label="Copier" data-tip="Copier la commande"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+  <p class="note">Pendant le déploiement : le script affiche un lien de connexion Tailscale (ouvrez-le dans votre navigateur, il n'a pas besoin de mot de passe ici), demande les secrets listés plus haut, puis affiche les adresses de vos services. <b>Gardez la commande « Sur le Mac »</b> affichée à la fin : elle est prête à coller à l'étape suivante. Si le script signale « tailscale serve n'a rien publié », activez HTTPS dans la console Tailscale (DNS, HTTPS Certificates) puis relancez-le.</p>
+  <div class="nav" style="margin-top:14px"><button class="btn" type="button" data-go="1">Précédent</button><button class="btn lime" type="button" data-go="3">Suivant : BrainOS sur le Mac</button></div>
+</section>
+</main>
+<main id="p3" class="panel single hide">
+<section class="card">
+  <h2>Votre serveur</h2>
+  <p class="aide">Le plus simple : collez la commande « Sur le Mac » affichée par le VPS à la fin du déploiement. Sinon, saisissez ici le nom Tailscale (<b>nom.tailXXXX.ts.net</b>) pour personnaliser la commande.</p>
+  <label class="f" for="host">Nom Tailscale de votre VPS</label>
+  <input class="inp" id="host" placeholder="mon-vps.tail1234.ts.net" autocomplete="off" spellcheck="false">
+  <p class="note" id="hostmsg"></p>
+</section>
+<div id="nobrain" class="card hide"><h2>BrainOS est désactivé</h2><p class="aide">Vous n'avez pas coché BrainOS à l'étape 1. Revenez-y pour l'activer, ou passez à la vérification.</p></div>
+<div id="brainsteps"><section class="card step" id="m1"><span class="num">a</span><div class="body">
+  <h2>Tailscale sur ce Mac</h2>
+  <p class="aide">BrainOS parle à votre VPS uniquement par le réseau privé Tailscale. Installez l'app et connectez-vous avec le <b>même compte</b> que celui du VPS.</p>
+  <p class="note"><a href="https://tailscale.com/download/mac" target="_blank" rel="noopener">Télécharger Tailscale pour Mac</a></p>
+  <label class="chk"><button type="button" role="checkbox" aria-checked="false" aria-label="Tailscale est installé et connecté"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>Tailscale est installé et connecté</label>
+</div></section><section class="card step" id="m3"><span class="num">b</span><div class="body">
+  <h2>Installer BrainOS</h2>
+  <p class="aide">Dans Terminal, allez dans le dossier <code>brainos</code> du kit (glissez le dossier sur la fenêtre Terminal après avoir tapé <code>cd </code>), puis collez la commande affichée à la fin du déploiement (la même, ci-dessous).</p>
+  <div class="cmd"><code id="c-install">./install-mac.sh NOM-DU-VPS</code><button class="ibtn" data-copy aria-label="Copier" data-tip="Copier la commande"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>
+  <p class="note">Le script prépare tout seul la clé SSH et son autorisation sur le VPS (le mot de passe du VPS est demandé une seule fois dans Terminal), puis copie l'app dans <code>~/Applications</code>, crée une identité de signature locale (macOS demande alors votre mot de passe une fois), récupère les réglages de votre VPS et ouvre BrainOS dans la barre des menus. Ajoutez <code>--sans-agent</code> si vous ne voulez pas l'agent de relevés.</p>
+  <label class="chk"><button type="button" role="checkbox" aria-checked="false" aria-label="BrainOS est ouvert dans la barre des menus"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>BrainOS est ouvert dans la barre des menus</label>
+</div></section><section class="card step" id="m4"><span class="num">c</span><div class="body">
+  <h2>Après l'installation</h2>
+  <p class="aide">Dans les réglages de BrainOS, vous pouvez enregistrer votre clé OpenRouter (conservée dans le trousseau du Mac) pour suivre votre solde. Choisissez « Toujours autoriser » si macOS le demande.</p>
+  <p class="note">Version web : <a id="weblink" href="#" target="_blank" rel="noopener">https://NOM-DU-VPS:9443</a>. Sur l'iPhone, ouvrez cette adresse dans Safari, touchez Partager puis « Sur l'écran d'accueil ».</p>
+</div></section></div>
+<div class="nav"><button class="btn" type="button" data-go="2">Précédent</button><button class="btn lime" type="button" data-go="4">Suivant : vérification</button></div>
+</main>
+<main id="p4" class="panel single hide">
+<section class="card">
+  <h2>Vos adresses</h2>
+  <p class="aide">À la fin du déploiement, le VPS affiche lui-même la liste exacte de ses adresses (avec le bon nom Tailscale et seulement les services installés), et la garde dans un fichier. Pour la relire à tout moment, sur le VPS :</p>
+  <div class="cmd"><code>cat /root/kit-hermes-secrets/RECAPITULATIF.txt</code></div>
+  <p class="aide">Les adresses ne s'ouvrent que depuis un appareil connecté à votre Tailscale. Le fichier ne contient aucun mot de passe : il indique seulement où ils sont.</p>
+</section>
+<section class="card">
+  <h2>À vérifier</h2>
+  <ul class="need" id="checks"></ul>
+</section>
+<section class="card">
+  <h2>Un souci ?</h2>
+  <details><summary>« Connexion SSH impossible »</summary><p>Tailscale doit être connecté sur le Mac et le nom du VPS exact. Si <code>ssh-copy-id</code> est refusé, ajoutez le contenu de <code>~/.ssh/id_ed25519.pub</code> dans <code>/root/.ssh/authorized_keys</code> du VPS (console de l'hébergeur ou un terminal déjà connecté).</p></details>
+  <details><summary>« Réglages introuvables sur le VPS »</summary><p>Le module BrainOS de <code>deploy.sh</code> n'a pas encore tourné. Sur le VPS : <code>./deploy.sh --module brainos</code>.</p></details>
+  <details><summary>macOS refuse d'ouvrir BrainOS</summary><p>L'app n'est pas signée par Apple, elle est signée localement par le script. Si macOS bloque quand même : clic droit sur BrainOS dans <code>~/Applications</code>, puis « Ouvrir ».</p></details>
+  <details><summary>Les cartes BrainOS restent rouges</summary><p>Tailscale doit être connecté. Un service rouge est arrêté ou non installé sur le VPS.</p></details>
+  <details><summary>Relancer un seul module</summary><p>Sur le VPS : <code>./deploy.sh --module nom</code> (ex. <code>kanban</code>, <code>sauvegarde_b2</code>, <code>brainos</code>). Le script est sans danger à relancer.</p></details>
+  <div class="nav" style="margin-top:14px"><button class="btn" type="button" data-go="3">Précédent</button><span></span></div>
+</section>
+</main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const PAL=["#8f80f5","#38bdf8","#34d399","#f59e0b","#f472b6","#fb923c","#a3e635","#2dd4bf"];
+const EST=["America/Toronto","America/Montreal","America/New_York","America/Detroit"];
+const TZS=["America/Toronto","America/Montreal","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Vancouver","Europe/Paris","Europe/Brussels","Europe/Zurich","Europe/London","Africa/Casablanca","Asia/Tokyo","Autre…"];
+const RAMS=[[4,"4 Go"],[6,"6 Go"],[8,"8 Go"],[16,"16 Go"],[32,"32 Go ou plus"]];
+const MODS=[
+ ["openwebui","Open WebUI","Interface de discussion dans le navigateur (≈1 Go de RAM)",true],
+ ["webdav","WebDAV","Synchronise Obsidian sur iPhone (plugin Remotely Save)",true],
+ ["kanban","Kanban","Tableau de tâches web, notes Markdown dans le vault",true],
+ ["searxng","Recherche web privée","Moteur de recherche interne pour Hermes",true],
+ ["obsidian_web","Obsidian dans le navigateur","Application complète en web, lourde (≈2 Go)",false],
+ ["brainos","BrainOS (supervision)","Tableau de bord web des services, version Mac installable (aucun compte requis)",true],
+ ["sauvegarde_b2","Sauvegarde hors site (Backblaze)","Archive chiffrée chaque nuit, page de statut, alerte Telegram si configuré (compte Backblaze requis)",false],
+ ["agenda_icloud","Agenda iCloud","Lecture de l'agenda et rappels (fuseau Est seulement)",false],
+ ["mailcow","Serveur de mail (Mailcow)","Expérimental : installé tout de suite, configuré plus tard. 8 Go de RAM requis",false]
+];
+const DEF=()=>({prenom:"",assistant:"",tgid:"",four:"openrouter",modele:"deepseek/deepseek-v4.1-flash",ollama:"",
+  esp:[{nom:"Perso",c:0}],tz:"America/Toronto",tzc:"",ram:16,
+  mods:Object.fromEntries(MODS.map(m=>[m[0],m[3]])),mdom:"",madm:"",depot:"",b2:"",bot:"",liens:""});
+// Enregistrement des réponses : localStorage, sinon (page ouverte dans un cadre qui l'interdit) window.name, qui survit aux rechargements de l'onglet.
+const ST=(()=>{let ls=null;try{localStorage.setItem("_t","1");localStorage.removeItem("_t");ls=localStorage}catch(e){}
+  let wn={};try{if((window.name||"").charAt(0)==="{")wn=JSON.parse(window.name)||{}}catch(e){}
+  return{get(k){if(ls){try{return ls.getItem(k)}catch(e){}}return k in wn?wn[k]:null},
+    set(k,v){if(ls){try{ls.setItem(k,v);return}catch(e){}}wn[k]=String(v);try{window.name=JSON.stringify(wn)}catch(e){}}}})();
+let S=Object.assign(DEF(),JSON.parse(ST.get("kitForm")||"{}"));
+S.mods=Object.assign(DEF().mods,S.mods||{});
+const save=()=>ST.set("kitForm",JSON.stringify(S));
+
+/* ---- tooltips maison (800 ms) ---- */
+const tip=$("#tip");let tt;
+document.addEventListener("mouseover",e=>{const t=e.target.closest("[data-tip]");clearTimeout(tt);tip.classList.remove("on");if(!t)return;
+  tt=setTimeout(()=>{tip.textContent=t.dataset.tip;const r=t.getBoundingClientRect();tip.style.left=Math.min(r.left,innerWidth-296)+"px";tip.style.top=(r.bottom+8)+"px";tip.classList.add("on")},800)});
+document.addEventListener("mouseout",()=>{clearTimeout(tt);tip.classList.remove("on")});
+
+/* ---- thème : clair -> sombre -> auto ---- */
+const modes=["light","dark","auto"];
+const resolve=m=>m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;
+const apply=m=>{document.documentElement.dataset.theme=resolve(m);document.documentElement.dataset.themeMode=m;};
+$("#theme").onclick=()=>{const m=modes[(modes.indexOf(ST.get("theme")||"auto")+1)%3];ST.set("theme",m);apply(m)};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>apply(ST.get("theme")||"auto"));
+
+/* ---- select custom ---- */
+function makeSel(root,items,get,set){
+  const cur=()=>items.find(i=>String(i[0])===String(get()))||items[0];
+  root.innerHTML='<button type="button" aria-haspopup="listbox"><span></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pop" role="listbox"></div>';
+  const b=root.querySelector("button"),p=root.querySelector(".pop");
+  const draw=()=>{b.firstElementChild.textContent=cur()[1];p.innerHTML="";items.forEach(i=>{const o=document.createElement("button");o.type="button";o.role="option";o.textContent=i[1];o.setAttribute("aria-selected",String(i[0])===String(get()));o.onclick=()=>{set(i[0]);p.classList.remove("open");render()};p.appendChild(o)})};
+  b.onclick=e=>{e.stopPropagation();document.querySelectorAll(".pop.open").forEach(x=>x!==p&&x.classList.remove("open"));p.classList.toggle("open")};
+  draw();
+}
+document.addEventListener("click",()=>document.querySelectorAll(".pop.open").forEach(x=>x.classList.remove("open")));
+
+/* ---- rendu ---- */
+function slug(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+const tzVal=()=>S.tz==="Autre…"?S.tzc.trim():S.tz;
+function parseLiens(t){return t.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf("|");return {nom:(i<0?l:l.slice(0,i)).trim(),url:(i<0?"":l.slice(i+1)).trim()}})}
+function build(){
+  const esp=S.esp.map((e,i)=>({slug:i===0?"perso":slug(e.nom),nom:e.nom.trim()||"Espace",couleur:PAL[e.c%PAL.length]}));
+  return {version:1,
+    personne:{prenom:S.prenom.trim(),assistant:S.assistant.trim()||"Hermes"},
+    serveur:{fuseau:tzVal(),ram_go:S.ram,pare_feu_tailscale:true},
+    telegram:{id_utilisateur:S.tgid.trim()},
+    modele:{fournisseur:S.four,modele:S.modele.trim(),ollama_url:S.four==="ollama"?S.ollama.trim():""},
+    espaces:esp,modules:Object.assign({sauvegardes:true},S.mods),
+    mailcow:{domaine:S.mods.mailcow?S.mdom.trim().toLowerCase():"",email_admin:S.mods.mailcow?S.madm.trim():""},
+    brainos:{bot_telegram:S.mods.brainos?S.bot.trim().replace(/^@/,""):"",liens:S.mods.brainos?parseLiens(S.liens):[]},
+    sauvegarde_b2:{bucket:S.mods.sauvegarde_b2?S.b2.trim():""},
+    sauvegarde_git:{depot:S.depot.trim()}};
+}
+function valider(c){
+  const e=[];
+  if(!c.personne.prenom)e.push("Prénom manquant.");
+  if(c.telegram.id_utilisateur&&!/^\d{5,15}$/.test(c.telegram.id_utilisateur))e.push("Identifiant Telegram : un nombre de 5 à 15 chiffres (via @userinfobot), ou laissez vide pour plus tard.");
+  if(!/^[A-Za-z_]+\/[A-Za-z0-9_+\-]+$/.test(c.serveur.fuseau))e.push("Fuseau horaire invalide (Continent/Ville).");
+  if(!c.modele.modele)e.push("Nom du modèle manquant.");
+  if(c.modele.fournisseur==="ollama"&&!/^https?:\/\//.test(c.modele.ollama_url))e.push("URL Ollama : doit commencer par http.");
+  const sl=c.espaces.map(x=>x.slug);
+  if(sl.some(x=>!x)||new Set(sl).size!==sl.length)e.push("Espaces : noms vides ou en double.");
+  if(c.modules.agenda_icloud&&!EST.includes(c.serveur.fuseau))e.push("Agenda iCloud : fuseau Est seulement (Toronto, Montréal, New York).");
+  if(c.sauvegarde_git.depot&&!/^(https:\/\/github\.com\/|git@github\.com:)?[A-Za-z0-9][A-Za-z0-9-]{0,38}(\/[A-Za-z0-9._-]+?)?(\.git)?\/?$/.test(c.sauvegarde_git.depot))e.push("Sauvegarde du vault : indiquez votre compte GitHub (ex. nom) ou l'adresse du dépôt.");
+  if(c.modules.mailcow){
+    if(c.mailcow.domaine&&!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(c.mailcow.domaine))e.push("Mailcow : domaine invalide (ou laissez-le vide pour le configurer plus tard).");
+    if(c.mailcow.email_admin&&!c.mailcow.email_admin.includes("@"))e.push("Mailcow : e-mail administrateur invalide.");
+    if(c.serveur.ram_go<8)e.push("Mailcow demande au moins 8 Go de RAM.");
+  }
+  if(c.modules.brainos){
+    if(c.brainos.bot_telegram&&!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(c.brainos.bot_telegram))e.push("BrainOS : nom du bot Telegram invalide (ex. MonAssistantBot, sans @).");
+    if(c.brainos.liens.length>8)e.push("BrainOS : 8 liens au maximum.");
+    if(c.brainos.liens.some(l=>!l.nom||!/^https?:\/\/\S+$/.test(l.url)))e.push("BrainOS : chaque lien doit avoir la forme Nom | https://adresse.");
+  }
+  if(c.modules.sauvegarde_b2&&!/^[A-Za-z0-9][A-Za-z0-9-]{4,48}[A-Za-z0-9]$/.test(c.sauvegarde_b2.bucket))e.push("Backblaze : nom de bucket invalide (6 à 50 caractères : lettres, chiffres, tirets).");
+  return e;
+}
+function render(){
+  save();
+  ["prenom","assistant","tgid","modele","ollama","mdom","madm","depot","b2","bot","liens"].forEach(k=>{const el=$("#"+k);if(el&&el!==document.activeElement)el.value=S[k]});
+  $("#tzcustom").value=S.tzc;$("#tzcustom").classList.toggle("hide",S.tz!=="Autre…");
+  document.querySelectorAll("#four button").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===S.four));
+  $("#ollamaw").classList.toggle("hide",S.four!=="ollama");
+  if(S.four==="openrouter"&&!S.modele)S.modele="deepseek/deepseek-v4.1-flash";
+  makeSel($("#selTz"),TZS.map(t=>[t,t]),()=>S.tz,v=>S.tz=v);
+  makeSel($("#selRam"),RAMS,()=>S.ram,v=>S.ram=+v);
+  // espaces
+  const ch=$("#chips");ch.innerHTML="";
+  S.esp.forEach((e,i)=>{
+    const d=document.createElement("div");d.className="chip"+(i===0?" fixe":"");
+    const dot=document.createElement("button");dot.className="dot";dot.style.background=PAL[e.c%PAL.length];dot.setAttribute("aria-label","Changer la couleur");dot.onclick=()=>{e.c=(e.c+1)%PAL.length;render()};
+    d.appendChild(dot);
+    if(i===0){const s=document.createElement("span");s.textContent="Perso";d.appendChild(s)}
+    else{const inp=document.createElement("input");inp.value=e.nom;inp.placeholder="Nom";inp.setAttribute("aria-label","Nom de l'espace");inp.oninput=()=>{e.nom=inp.value;update()};d.appendChild(inp);
+      const x=document.createElement("button");x.className="x";x.setAttribute("aria-label","Retirer");x.innerHTML="×";x.onclick=()=>{S.esp.splice(i,1);render()};d.appendChild(x)}
+    ch.appendChild(d);
+  });
+  $("#addesp").disabled=S.esp.length>=20;
+  // modules
+  const md=$("#mods");md.innerHTML="";
+  MODS.forEach(([k,nom,desc])=>{
+    const off=(k==="mailcow"&&S.ram<8)||(k==="agenda_icloud"&&!EST.includes(tzVal()));
+    const r=document.createElement("div");r.className="mod"+(off?" off":"");
+    r.innerHTML='<div class="tx"><b></b><small></small></div>';
+    r.querySelector("b").textContent=nom;r.querySelector("small").textContent=off?(k==="mailcow"?"Indisponible : 8 Go de RAM minimum.":"Indisponible : fuseau Est seulement."):desc;
+    const sw=document.createElement("button");sw.className="sw";sw.setAttribute("role","switch");sw.setAttribute("aria-label",nom);
+    const on=S.mods[k]&&!off;sw.setAttribute("aria-checked",on);
+    sw.onclick=()=>{if(off)return;S.mods[k]=!S.mods[k];render()};
+    r.appendChild(sw);md.appendChild(r);
+    if(off&&S.mods[k])S.mods[k]=false;
+  });
+  $("#mailbox").classList.toggle("hide",!S.mods.mailcow);
+  $("#brbox").classList.toggle("hide",!S.mods.brainos);
+  $("#b2box").classList.toggle("hide",!S.mods.sauvegarde_b2);
+  $("#calbox").classList.toggle("hide",!S.mods.agenda_icloud);
+  $("#calnote").textContent="Hermes écrira dans un calendrier iCloud nommé « "+(S.assistant.trim()||"Hermes")+" » (comme l'assistant) : créez-le dans l'app Calendrier d'Apple. Il n'écrit que là, jamais dans les autres.";
+  update();
+}
+function update(){
+  save();
+  const c=build(),e=validerSafe(c);
+  $("#json").textContent=JSON.stringify(c,null,2);
+  $("#errs").innerHTML=e.map(x=>"<li></li>").join("");
+  [...$("#errs").children].forEach((li,i)=>li.textContent=e[i]);
+  $("#okbox").classList.toggle("hide",e.length>0);
+  $("#dl").disabled=e.length>0;$("#jcopy").disabled=$("#jdl").disabled=e.length>0;
+}
+const validerSafe=c=>valider(c);
+["prenom","assistant","tgid","modele","ollama","mdom","madm","depot","b2","bot","liens"].forEach(k=>$("#"+k).addEventListener("input",ev=>{S[k]=ev.target.value;update()}));
+$("#tzcustom").addEventListener("input",ev=>{S.tzc=ev.target.value;update()});
+document.querySelectorAll("#four button").forEach(b=>b.onclick=()=>{S.four=b.dataset.v;if(S.four==="ollama"&&S.modele.includes("/"))S.modele="";if(S.four==="openrouter"&&!S.modele)S.modele="deepseek/deepseek-v4.1-flash";render()});
+$("#addesp").onclick=()=>{S.esp.push({nom:"",c:S.esp.length%PAL.length});render();const i=document.querySelectorAll(".chip input");i[i.length-1]&&i[i.length-1].focus()};
+$("#reset").onclick=()=>{S=DEF();render()};
+$("#dl").onclick=()=>{const c=build();if(valider(c).length)return;const b=new Blob([JSON.stringify(c,null,2)+"\n"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="config.json";a.click();URL.revokeObjectURL(a.href)};
+
+/* ================= assistant : étapes ================= */
+const RX=/^[a-z0-9][a-z0-9.-]*\.ts\.net$/;
+let STEP=+(ST.get("kitStep")||1);
+function go(n){
+  STEP=n;ST.set("kitStep",n);
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("hide",p.id!=="p"+n));
+  document.querySelectorAll("#stepper button").forEach(b=>{if(+b.dataset.go===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".hide-s").forEach(b=>b.classList.toggle("hide",n!==1));
+  scrollTo(0,0);stepsUpdate();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)go(+b.dataset.go)});
+function need(c){
+  const L=[];if(c.telegram.id_utilisateur)L.push(["Jeton du bot Telegram","Créé avec @BotFather sur Telegram (commande /newbot)."]);L.push(["Compte Tailscale","Le même sera installé sur votre Mac."]);
+  if(c.modele.fournisseur==="openrouter")L.push(["Clé OpenRouter","openrouter.ai, section Keys."]);
+  if(c.modules.sauvegarde_b2)L.push(["Backblaze B2","Un bucket privé « "+(c.sauvegarde_b2.bucket||"?")+" », plus le keyID et la clé d'application limitée à ce bucket. Une phrase de chiffrement sera affichée une seule fois : copiez-la dans votre gestionnaire de mots de passe."]);
+  if(c.modules.agenda_icloud)L.push(["Mot de passe d'application Apple","appleid.apple.com, section Mots de passe d'application."]);
+  if(c.modules.mailcow)if(c.mailcow.domaine)L.push(["Accès aux DNS de "+c.mailcow.domaine,"Le script affiche les enregistrements à créer avant de continuer."]);
+  if(c.modele.fournisseur==="ollama")L.push(["Serveur Ollama joignable","Adresse "+(c.modele.ollama_url||"?")+" accessible depuis le VPS."]);
+  return L;
+}
+function addr(){const v=$("#vpsaddr").value.trim();return /^[A-Za-z0-9.:-]+$/.test(v)?v:"ADRESSE"}
+function stepsUpdate(){
+  const c=build(),e=valider(c),ok=e.length===0;
+  $("#next1").disabled=!ok;$("#dl2").disabled=!ok;$("#copy2").disabled=!ok;
+  const nd=$("#need");nd.innerHTML="";need(c).forEach(([t,d])=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=t;const s=document.createElement("span");s.textContent=d;li.append(b,s);nd.appendChild(li)});
+  const A=addr();$("#d-scp1").textContent="scp -r kit-hermes root@"+A+":/root/ && scp ~/Downloads/config.json root@"+A+":/root/kit-hermes/";$("#d-run").textContent="ssh -t root@"+A+" 'cd /root/kit-hermes && chmod +x deploy.sh && ./deploy.sh'";
+  const v=$("#host").value.trim().toLowerCase(),good=RX.test(v),h=good?v:"NOM-DU-VPS";
+  ST.set("kitHost",v);$("#host").classList.toggle("bad",v!==""&&!good);
+  $("#hostmsg").textContent=v===""||good?"":"Le nom doit se terminer par .ts.net (ex. mon-vps.tail1234.ts.net).";
+  $("#c-install").textContent="./install-mac.sh "+h;
+  document.querySelectorAll("#m2 .note code").forEach(x=>x.textContent=x.textContent.replace(/root@\S+ true/,"root@"+h+" true"));
+  const w=$("#weblink");w.textContent="https://"+h+":9443";w.href=good?"https://"+h+":9443":"#";
+  const br=!!c.modules.brainos;$("#brainsteps").classList.toggle("hide",!br);$("#nobrain").classList.toggle("hide",br);
+  // contrôles
+  const K=[["Contrôle automatique","Sur le VPS : ./deploy.sh --config config.json --statut. Il liste en vert, orange ou rouge chaque service (conteneurs, Telegram, Tailscale, sauvegardes, disque, mémoire) et donne la cause probable. Il se lance aussi seul à la fin du déploiement ; relancez-le à tout moment, il ne modifie rien."]];if(c.telegram.id_utilisateur)K.push(["Telegram","Écrivez « bonjour » à votre bot : il doit répondre (et seulement à vous)."]);else K.push(["Telegram (plus tard)","Renseignez telegram.id_utilisateur dans config.json sur le VPS, puis ./deploy.sh --module hermes : le jeton du bot est demandé à ce moment-là."]);
+  K.push(["Tableau de bord","Ouvrez-le : l'état de l'agent doit être « en marche »."]);
+  if(c.modules.brainos)K.push(["BrainOS","Les cartes VPS passent au vert en une minute. Les cartes Mac demandent l'agent de relevés."]);
+  if(c.modules.sauvegarde_b2)K.push(["Sauvegarde Backblaze","Sur la page de statut, cliquez « Sauvegarder maintenant » puis vérifiez avec : b2-restore.sh liste. Testez une restauration : b2-restore.sh extraire daily/NOM."]);
+  K.push(["Mots de passe","Ils sont dans /root/kit-hermes-secrets/ sur le VPS : lisez-les avec cat, ne les collez jamais dans un chat."]);
+  K.push(["SSH public","Quand ssh root@nom.ts.net fonctionne, fermez le port 22 public (ufw deny 22/tcp) : le script ne le fait pas pour éviter de vous bloquer dehors."]);
+  const ck=$("#checks");ck.innerHTML="";K.forEach(([t,d])=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=t;const s=document.createElement("span");s.textContent=d;li.append(b,s);ck.appendChild(li)});
+}
+$("#vpsaddr").value=ST.get("kitAddr")||"";$("#vpsaddr").addEventListener("input",()=>{ST.set("kitAddr",$("#vpsaddr").value);stepsUpdate()});
+$("#host").value=ST.get("kitHost")||"";$("#host").addEventListener("input",stepsUpdate);
+$("#dl2").onclick=()=>$("#dl").click();$("#jdl").onclick=()=>$("#dl").click();
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();return ok}}
+["#jcopy","#copy2"].forEach(id=>{const b=$(id);b.onclick=async()=>{const c=build();if(valider(c).length)return;if(await copyText(JSON.stringify(c,null,2)+"\n")){b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),1200)}}});
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const code=b.parentElement.querySelector("code");
+  try{await navigator.clipboard.writeText(code.textContent)}catch(e){const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r)}
+  b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),1200)});
+document.querySelectorAll(".chk button").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);b.closest(".step").classList.toggle("done",on)});
+const _upd=update;update=function(){_upd();stepsUpdate()};
+render();
+go(STEP);
+</script>
+</body>
+</html>
